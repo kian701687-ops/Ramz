@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مترجم VÆRION</title>
+<meta name="claude:search" content="مترجم دوطرفه‌ی فارسی و زبان رمزی ساختگی VÆRION. متن را می‌نویسید و رمز یا ترجمه‌ی آن را فوراً می‌بینید. جدول حروف هم در صفحه هست.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#efe6ff;--card:#fff;--ink:#24103f;--line:#b795f0;--acc:#6d28d9;--deep:#3b0f80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14052b;--card:#240b4a;--ink:#f3eaff;--line:#7c3aed;--acc:#c79bff;--deep:#5b21b6}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14052b;--card:#240b4a;--ink:#f3eaff;--line:#7c3aed;--acc:#c79bff;--deep:#5b21b6}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Vazirmatn,Tahoma,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.25rem}
+h1{font-size:2.4rem;margin:0;color:var(--acc)}
+textarea{box-sizing:border-box;width:100%;min-height:8rem;padding:.8rem;font:inherit;font-size:1.15rem;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:6px}
+#out{min-height:8rem;border-style:dashed}
+label{display:block;margin:1rem 0 .25rem;font-weight:700}
+button{font:inherit;cursor:pointer;background:var(--acc);color:var(--card);border:0;border-radius:6px;padding:.4rem 1rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;align-items:center}
+.row label{margin:0;font-weight:400}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+table{width:100%;border-collapse:collapse;text-align:center}
+td,th{border:1px solid var(--line);padding:.2rem}
+summary{cursor:pointer;margin:1.5rem 0 .5rem}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--line) 45%,var(--bg)),var(--bg) 60%) fixed var(--bg);overflow-x:hidden}
+h1{text-align:center;font-size:3.2rem;letter-spacing:.12em;text-shadow:1px 1px 0 var(--deep),2px 2px 0 var(--deep),3px 3px 0 var(--deep),4px 4px 0 var(--deep),5px 5px 0 var(--deep),0 0 30px var(--line)}
+.scene{perspective:600px;height:130px;display:grid;place-items:center}
+.cube{width:70px;height:70px;position:relative;transform-style:preserve-3d;animation:spin 10s linear infinite}
+.cube b{position:absolute;inset:0;display:grid;place-items:center;font-size:2.2rem;color:var(--acc);border:2px solid var(--acc);background:color-mix(in srgb,var(--deep) 25%,transparent);box-shadow:0 0 18px var(--line) inset}
+.cube b:nth-child(1){transform:translateZ(35px)}.cube b:nth-child(2){transform:rotateY(180deg) translateZ(35px)}.cube b:nth-child(3){transform:rotateY(90deg) translateZ(35px)}.cube b:nth-child(4){transform:rotateY(-90deg) translateZ(35px)}.cube b:nth-child(5){transform:rotateX(90deg) translateZ(35px)}.cube b:nth-child(6){transform:rotateX(-90deg) translateZ(35px)}
+@keyframes spin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+textarea{border-radius:14px;box-shadow:0 8px 0 var(--deep),0 18px 30px color-mix(in srgb,var(--deep) 45%,transparent);transition:transform .2s}
+textarea:focus{transform:translateY(-4px)}
+label[for]{margin-top:1.5rem}
+button{box-shadow:0 5px 0 var(--deep);margin-bottom:5px}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+@media(prefers-reduced-motion:reduce){.cube{animation:none;transform:rotateX(-20deg) rotateY(35deg)}textarea{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1 dir="ltr">VÆRION</h1>
+<div class="scene" aria-hidden="true"><div class="cube"><b>V</b><b>Æ</b><b>R</b><b>I</b><b>O</b><b>N</b></div></div>
+<div class="row">
+<button id="swap">برعکس کردن جهت</button>
+<label><input type="checkbox" id="nulls" checked> هجای پوچ اضافه کن</label>
+</div>
+<label for="in" id="inL"></label>
+<textarea id="in" dir="auto"></textarea>
+<label for="out" id="outL"></label>
+<textarea id="out" dir="auto" readonly></textarea>
+<div class="row"><button id="copy">کپی نتیجه</button><span id="msg" role="status"></span></div>
+<details><summary>جدول حروف</summary><table id="tb" dir="ltr"></table></details>
+</main>
+<script>
+const C=['v','r','n','s','l','m','k','th'],V=['a','æ','i','o'];
+const L=[...'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی'];
+const S=L.map((_,i)=>C[i>>2]+V[i%4]);
+const $=id=>document.getElementById(id);
+let enc=true;
+const norm=s=>s.replace(/[آأإ]/g,'ا').replace(/[يىئ]/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/[\u064B-\u065F\u0670\u0640\u200C\u200D]/g,'');
+const rnd=n=>Math.floor(Math.random()*n);
+function encode(t){
+  return norm(t).replace(new RegExp('['+L.join('')+']+','g'),w=>{
+    const a=[...w].reverse().map(c=>S[L.indexOf(c)]);
+    if($('nulls').checked)a.splice(rnd(a.length+1),0,C[rnd(8)]+'u');
+    const r=a.join('');
+    return r[0].toUpperCase()+r.slice(1);
+  });
+}
+function decode(t){
+  return t.replace(/[a-zæ]+/gi,w=>{
+    const s=w.toLowerCase().replace(/ae/g,'æ');
+    const p=s.match(/(th|[vrnslmk])[aæiou]/g);
+    if(!p||p.join('')!==s)return '؟';
+    return p.filter(x=>!x.endsWith('u')).map(x=>L[S.indexOf(x)]).reverse().join('');
+  });
+}
+function run(){
+  const v=$('in').value,r=enc?encode(v):decode(v);
+  $('out').value=r;
+  $('msg').textContent=r.includes('؟')&&!enc?'«؟» یعنی آن کلمه رمز VÆRION نیست.':'';
+}
+function labels(){
+  $('inL').textContent=enc?'متن فارسی':'رمز VÆRION';
+  $('outL').textContent=enc?'رمز VÆRION':'متن فارسی';
+  $('in').placeholder=enc?'مثلاً: فردا هوا خوب است':'مثلاً: Vanækunomi';
+  $('nulls').disabled=!enc;
+}
+$('in').oninput=run;
+$('nulls').onchange=run;
+$('swap').onclick=()=>{enc=!enc;$('in').value=$('out').value;labels();run();};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='کپی شد.';}
+  catch(e){$('out').select();$('msg').textContent='متن انتخاب شد؛ خودتان کپی کنید.';}
+};
+$('tb').innerHTML='<tr><th></th>'+V.map(v=>'<th>'+v+'</th>').join('')+'</tr>'+C.map((c,i)=>'<tr><th>'+c+'</th>'+L.slice(i*4,i*4+4).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+labels();
+</script>
+</body>
+</html>
